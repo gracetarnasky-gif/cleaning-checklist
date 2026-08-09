@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clean It" />
+  <title>🧹 Let's Do This.</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #0f0e17;
+      color: #fffffe;
+      font-family: Georgia, serif;
+      min-height: 100vh;
+      padding-bottom: 100px;
+    }
+
+    /* HEADER */
+    #header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      padding: 48px 20px 20px;
+      border-bottom: 2px solid #2a2a4a;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    #header h1 { font-size: 22px; letter-spacing: -0.5px; margin-bottom: 4px; }
+    #header p { font-size: 13px; color: #a7a9be; margin-bottom: 16px; }
+
+    #progress-wrap { display: flex; align-items: center; gap: 10px; }
+    #progress-bar-bg {
+      flex: 1; height: 10px; background: #2a2a4a;
+      border-radius: 99px; overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #06D6A0, #4ECDC4);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    #points-label {
+      font-size: 13px; font-weight: bold;
+      color: #06D6A0; min-width: 60px; text-align: right;
+    }
+
+    /* TABS */
+    #tabs-wrap {
+      overflow-x: auto; padding: 16px 16px 0;
+      max-width: 480px; margin: 0 auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    #tabs-wrap::-webkit-scrollbar { display: none; }
+    #tabs { display: flex; gap: 8px; padding-bottom: 4px; }
+
+    .tab {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #1a1a2e;
+      color: #a7a9be;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      font-family: Georgia, serif;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab.active { font-weight: bold; }
+    .tab-badge {
+      border-radius: 99px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #0f0e17;
+    }
+
+    /* CONTENT */
+    #content { max-width: 480px; margin: 0 auto; padding: 16px 16px 0; }
+
+    #room-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 12px;
+    }
+    #room-title { font-size: 18px; font-weight: bold; }
+    #room-count { font-size: 13px; color: #a7a9be; }
+
+    #task-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .task {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 14px 16px;
+      background: #1a1a2e;
+      border-radius: 14px;
+      border: 1.5px solid #2a2a4a;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .task.done { opacity: 0.75; }
+
+    .checkbox {
+      width: 24px; height: 24px; flex-shrink: 0;
+      border-radius: 8px;
+      border: 2px solid #3a3a5a;
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px;
+      transition: all 0.2s;
+      font-size: 14px; font-weight: bold; color: #0f0e17;
+    }
+
+    .task-text {
+      flex: 1; font-size: 15px; line-height: 1.4;
+      color: #fffffe;
+      transition: all 0.2s;
+    }
+    .task.done .task-text {
+      text-decoration: line-through;
+      color: #6b6d8a;
+    }
+
+    .task-points {
+      font-size: 12px; font-weight: bold; flex-shrink: 0;
+      margin-top: 2px; color: #4a4a6a;
+      transition: all 0.2s;
+    }
+
+    #done-banner {
+      display: none;
+      margin-top: 16px; padding: 16px;
+      border-radius: 14px; text-align: center;
+    }
+    #done-banner p:first-child { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+    #done-banner p:last-child { font-size: 13px; color: #a7a9be; }
+
+    #tip-box {
+      margin-top: 20px; padding: 14px 16px;
+      background: #1a1a2e; border-radius: 14px;
+      border-left: 4px solid #FFE66D;
+      font-size: 13px; color: #a7a9be; line-height: 1.5;
+    }
+    #tip-box span { color: #FFE66D; font-weight: bold; }
+
+    /* RESET BUTTON */
+    #reset-wrap {
+      max-width: 480px; margin: 24px auto 0; padding: 0 16px;
+      text-align: center;
+    }
+    #reset-btn {
+      background: transparent; border: 1.5px solid #3a3a5a;
+      color: #6b6d8a; border-radius: 99px;
+      padding: 10px 24px; font-size: 13px;
+      cursor: pointer; font-family: Georgia, serif;
+      transition: all 0.2s;
+    }
+    #reset-btn:hover { border-color: #FF6B6B; color: #FF6B6B; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      background: #06D6A0; color: #0f0e17;
+      padding: 12px 24px; border-radius: 99px;
+      font-weight: bold; font-size: 15px;
+      box-shadow: 0 4px 24px rgba(6,214,160,0.4);
+      z-index: 999; white-space: nowrap;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      font-family: Georgia, serif;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <h1>🧹 Let's Do This.</h1>
+  <p>One task at a time. You've got this.</p>
+  <div id="progress-wrap">
+    <div id="progress-bar-bg"><div id="progress-bar"></div></div>
+    <span id="points-label">0 pts</span>
+  </div>
+</div>
+
+<div id="tabs-wrap"><div id="tabs"></div></div>
+
+<div id="content">
+  <div id="room-header">
+    <span id="room-title"></span>
+    <span id="room-count"></span>
+  </div>
+  <div id="task-list"></div>
+  <div id="done-banner">
+    <p id="done-title"></p>
+    <p>Seriously. That was real.</p>
+  </div>
+  <div id="tip-box">
+    <span>💡 Tip:</span> Set a 20-minute timer. Work until it beeps, then take a 5-min break. You don't have to finish everything today.
+  </div>
+</div>
+
+<div id="reset-wrap">
+  <button id="reset-btn">🔄 Reset all checkboxes</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const rooms = [
+  {
+    id: "quick", emoji: "⚡", name: "5-Min Wins", color: "#06D6A0",
+    tasks: [
+      { id: "q1", text: "Walk through & collect ALL trash bags to door", points: 15 },
+      { id: "q2", text: "Take trash out to bin", points: 10 },
+      { id: "q3", text: "Wipe front of fridge", points: 5 },
+      { id: "q5", text: "Put shoes/bags away by door", points: 5 },
+      { id: "q4", text: "Sweep entryway", points: 5 },
+      { id: "q7", text: "Start a load of laundry", points: 15 },
+      { id: "q6", text: "Light a candle or open a window — reward yourself!", points: 0 },
+    ]
+  },
+  {
+    id: "kitchen", emoji: "🍳", name: "Kitchen", color: "#FF6B6B",
+    tasks: [
+      { id: "k1", text: "Throw away obvious trash & empty food containers", points: 10 },
+      { id: "k2", text: "Clear the sink — move dishes to one side", points: 5 },
+      { id: "k3", text: "Wash or load dishes into dishwasher", points: 15 },
+      { id: "k9", text: "Clear off counters — put things away or to the side", points: 10 },
+      { id: "k4", text: "Wipe down counters (even just a quick pass!)", points: 10 },
+      { id: "k5", text: "Wipe stovetop", points: 10 },
+      { id: "k6", text: "Take out trash if full", points: 10 },
+      { id: "k10", text: "Clean out kitchen garbage can (rinse or wipe inside)", points: 10 },
+      { id: "k7", text: "Sweep or quick vacuum floor", points: 10 },
+      { id: "k8", text: "Wipe microwave inside", points: 5 },
+    ]
+  },
+  {
+    id: "bathroom", emoji: "🚿", name: "Bathroom", color: "#4ECDC4",
+    tasks: [
+      { id: "b1", text: "Throw away empty bottles & trash", points: 5 },
+      { id: "b2", text: "Wipe toilet seat & rim", points: 10 },
+      { id: "b3", text: "Scrub inside of toilet bowl", points: 10 },
+      { id: "b4", text: "Wipe down sink & faucet", points: 10 },
+      { id: "b5", text: "Wipe mirror (use a paper towel!)", points: 5 },
+      { id: "b6", text: "Wipe counter & put things back", points: 5 },
+      { id: "b7", text: "Sweep or shake out floor mat", points: 5 },
+      { id: "b8", text: "Replace toilet paper roll if needed", points: 5 },
+    ]
+  },
+  {
+    id: "living", emoji: "🛋️", name: "Living Room", color: "#FFE66D",
+    tasks: [
+      { id: "l1", text: "Collect all trash into one bag", points: 10 },
+      { id: "l2", text: "Return dishes/cups to kitchen", points: 5 },
+      { id: "l3", text: "Pick up clothes off the floor", points: 10 },
+      { id: "l4", text: "Straighten couch cushions & blankets", points: 5 },
+      { id: "l5", text: "Clear coffee table surface", points: 5 },
+      { id: "l6", text: "Dust flat surfaces (use a sock if no duster!)", points: 10 },
+      { id: "l7", text: "Vacuum floor & under cushions", points: 15 },
+    ]
+  },
+  {
+    id: "bedroom", emoji: "🛏️", name: "Bedroom", color: "#C77DFF",
+    tasks: [
+      { id: "be1", text: "Collect trash from floor & surfaces", points: 10 },
+      { id: "be2", text: "Pick up all clothes — laundry pile or put away", points: 10 },
+      { id: "be3", text: "Make the bed (just pull the blanket up!)", points: 10 },
+      { id: "be4", text: "Clear nightstand", points: 5 },
+      { id: "be5", text: "Clear floor space (one path is enough!)", points: 10 },
+      { id: "be6", text: "Vacuum or sweep", points: 10 },
+      { id: "be7", text: "Change pillowcases if needed", points: 5 },
+    ]
+  },
+  {
+    id: "laundry", emoji: "🧺", name: "Laundry", color: "#F77F00",
+    tasks: [
+      { id: "la1", text: "Sort clothes into piles (darks, lights, colors)", points: 10 },
+      { id: "la2", text: "Start one load of laundry", points: 15 },
+      { id: "la3", text: "Move wet load to dryer", points: 10 },
+      { id: "la4", text: "Fold & put away one dry load", points: 20 },
+    ]
+  },
+  {
+    id: "deepclean", emoji: "🔬", name: "Deep Clean", color: "#FF9F1C",
+    tasks: [
+      { id: "dc1", text: "Scrub grout in shower/tub (old toothbrush works!)", points: 20 },
+      { id: "dc2", text: "Clean inside oven (use oven cleaner or baking soda paste)", points: 25 },
+      { id: "dc3", text: "Wipe out fridge — toss expired food first", points: 20 },
+      { id: "dc4", text: "Clean dishwasher filter & run empty cycle with vinegar", points: 15 },
+      { id: "dc5", text: "Descale kettle or coffee maker", points: 10 },
+      { id: "dc6", text: "Wipe down all baseboards in one room", points: 15 },
+      { id: "dc7", text: "Dust ceiling fans & light fixtures", points: 15 },
+      { id: "dc8", text: "Wash shower curtain liner", points: 10 },
+      { id: "dc9", text: "Scrub bathroom tiles & tub/shower walls", points: 20 },
+      { id: "dc10", text: "Clean toilet base & behind the tank", points: 10 },
+      { id: "dc11", text: "Wipe inside of all cabinets (one at a time!)", points: 15 },
+      { id: "dc12", text: "Vacuum under furniture & mattress base", points: 15 },
+      { id: "dc13", text: "Wash windows inside (newspaper works great!)", points: 15 },
+      { id: "dc14", text: "Wipe down all light switches & door handles", points: 10 },
+      { id: "dc15", text: "Wash all throw blankets & pillow covers", points: 15 },
+      { id: "dc16", text: "Declutter one drawer or cabinet completely", points: 20 },
+      { id: "dc17", text: "Mop all hard floors after sweeping", points: 20 },
+      { id: "dc18", text: "Clean garbage cans with soap & rinse outside", points: 10 },
+      { id: "dc19", text: "Wipe walls — focus on high-touch spots, splatters, scuffs", points: 20 },
+      { id: "dc20", text: "Wipe or vacuum ceiling corners & cobwebs", points: 15 },
+    ]
+  },
+];
+
+const encouragements = [
+  "Yes!! You're doing it! 🙌",
+  "That's HUGE. Seriously.",
+  "Look at you go!!",
+  "One less thing. Boom. 💥",
+  "You did that. Check it off!",
+  "Progress, not perfection. 🌟",
+  "That took courage. No joke.",
+  "Done is beautiful.",
+  "KEEP GOING!! 🔥",
+  "Your future self says thank you.",
+];
+
+const totalPossible = rooms.reduce((a, r) => a + r.tasks.reduce((b, t) => b + t.points, 0), 0);
+
+// Load saved state
+let checked = JSON.parse(localStorage.getItem("cleaning-checked") || "{}");
+let activeRoom = localStorage.getItem("cleaning-room") || "quick";
+
+function save() {
+  localStorage.setItem("cleaning-checked", JSON.stringify(checked));
+  localStorage.setItem("cleaning-room", activeRoom);
+}
+
+function getRoom() { return rooms.find(r => r.id === activeRoom); }
+
+function totalPoints() {
+  return Object.entries(checked).filter(([,v]) => v).reduce((acc, [id]) => {
+    for (const r of rooms) {
+      const t = r.tasks.find(t => t.id === id);
+      if (t) return acc + t.points;
+    }
+    return acc;
+  }, 0);
+}
+
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = "";
+  rooms.forEach(room => {
+    const done = room.tasks.filter(t => checked[t.id]).length;
+    const isActive = room.id === activeRoom;
+    const btn = document.createElement("button");
+    btn.className = "tab" + (isActive ? " active" : "");
+    btn.style.border = isActive ? `2px solid ${room.color}` : "2px solid transparent";
+    btn.style.background = isActive ? `${room.color}22` : "#1a1a2e";
+    btn.style.color = isActive ? room.color : "#a7a9be";
+    btn.innerHTML = `<span>${room.emoji}</span><span>${room.name}</span>`;
+    if (done > 0) {
+      const badge = document.createElement("span");
+      badge.className = "tab-badge";
+      badge.style.background = room.color;
+      badge.textContent = `${done}/${room.tasks.length}`;
+      btn.appendChild(badge);
+    }
+    btn.addEventListener("click", () => {
+      activeRoom = room.id;
+      save();
+      render();
+      // Scroll tab into view
+      btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    });
+    el.appendChild(btn);
+  });
+}
+
+function renderTasks() {
+  const room = getRoom();
+  document.getElementById("room-title").textContent = `${room.emoji} ${room.name}`;
+  document.getElementById("room-title").style.color = room.color;
+
+  const done = room.tasks.filter(t => checked[t.id]).length;
+  document.getElementById("room-count").textContent = `${done} of ${room.tasks.length} done`;
+
+  const list = document.getElementById("task-list");
+  list.innerHTML = "";
+
+  room.tasks.forEach(task => {
+    const isDone = !!checked[task.id];
+    const div = document.createElement("div");
+    div.className = "task" + (isDone ? " done" : "");
+    div.style.background = isDone ? `${room.color}18` : "#1a1a2e";
+    div.style.border = isDone ? `1.5px solid ${room.color}55` : "1.5px solid #2a2a4a";
+
+    const box = document.createElement("div");
+    box.className = "checkbox";
+    box.style.border = isDone ? `2px solid ${room.color}` : "2px solid #3a3a5a";
+    box.style.background = isDone ? room.color : "transparent";
+    if (isDone) box.textContent = "✓";
+
+    const text = document.createElement("p");
+    text.className = "task-text";
+    text.textContent = task.text;
+
+    const pts = document.createElement("span");
+    pts.className = "task-points";
+    pts.style.color = isDone ? room.color : "#4a4a6a";
+    if (task.points > 0) pts.textContent = `+${task.points}`;
+
+    div.appendChild(box);
+    div.appendChild(text);
+    div.appendChild(pts);
+
+    div.addEventListener("click", () => {
+      const was = checked[task.id];
+      checked[task.id] = !was;
+      save();
+      if (!was) showToast(encouragements[Math.floor(Math.random() * encouragements.length)]);
+      render();
+    });
+
+    list.appendChild(div);
+  });
+
+  // Done banner
+  const banner = document.getElementById("done-banner");
+  if (done === room.tasks.length) {
+    banner.style.display = "block";
+    banner.style.background = `${room.color}22`;
+    banner.style.border = `1.5px solid ${room.color}55`;
+    document.getElementById("done-title").textContent = `🎉 ${room.name} is DONE!`;
+    document.getElementById("done-title").style.color = room.color;
+  } else {
+    banner.style.display = "none";
+  }
+}
+
+function renderProgress() {
+  const pts = totalPoints();
+  const pct = Math.round((pts / totalPossible) * 100);
+  document.getElementById("progress-bar").style.width = pct + "%";
+  document.getElementById("points-label").textContent = pts + " pts";
+}
+
+function render() {
+  renderTabs();
+  renderTasks();
+  renderProgress();
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  if (confirm("Reset all checkboxes? Your progress will be cleared.")) {
+    checked = {};
+    save();
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
